@@ -30,7 +30,7 @@
                     <!-- Dashboard -->
                     <a href="/dashboard" 
                        class="text-white hover:text-blue-200 px-3 py-2 rounded-md text-sm font-medium">
-                        Dashboard
+                        Darbības panelis
                     </a>
 
                     <!-- Ja lietotājs ir ADMIN -->

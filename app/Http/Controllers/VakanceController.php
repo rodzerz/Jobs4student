@@ -7,29 +7,54 @@ use Illuminate\Http\Request;
 
 class VakanceController extends Controller
 {
-    /**
-     * Parāda visas vakances
-     */
-    public function index()
-    {
-        $vakances = Vakance::all(); // paņem visas no DB
-        return view('darbs.index', compact('vakances'));
+   public function index(Request $request)
+{
+    $query = Vakance::query();
+
+    // 🔍 SEARCH
+    if ($request->search) {
+        $query->where(function ($q) use ($request) {
+            $q->where('nosaukums', 'like', '%' . $request->search . '%')
+              ->orWhere('apraksts', 'like', '%' . $request->search . '%')
+              ->orWhere('nozare', 'like', '%' . $request->search . '%');
+        });
     }
 
-    /**
-     * Parāda formu jaunas vakances izveidei
-     */
+    // 🔽 SORT
+    switch ($request->sort) {
+        case 'newest':
+            $query->orderBy('created_at', 'desc');
+            break;
+
+        case 'oldest':
+            $query->orderBy('created_at', 'asc');
+            break;
+
+        case 'salary_high':
+            $query->orderBy('alga', 'desc');
+            break;
+
+        case 'salary_low':
+            $query->orderBy('alga', 'asc');
+            break;
+
+        default:
+            $query->orderBy('created_at', 'desc');
+            break;
+    }
+
+    $vakances = $query->paginate(9);
+
+    return view('darbs.index', compact('vakances'));
+}
+
     public function create()
     {
-        return view('darbs.create'); // Blade forma
+        return view('darbs.create');
     }
 
-    /**
-     * Saglabā jaunu vakanci
-     */
     public function store(Request $request)
     {
-        // Validācija
         $request->validate([
             'nosaukums' => 'required|string|max:255',
             'apraksts' => 'required|string',
@@ -37,92 +62,66 @@ class VakanceController extends Controller
             'alga' => 'required|numeric',
         ]);
 
-        // Paņem tikai nepieciešamos laukus
         $data = $request->only(['nosaukums', 'apraksts', 'nozare', 'alga']);
-
-        // Pievieno lietotāja ID (kurš izveidoja vakanci)
         $data['user_id'] = auth()->id();
 
-        // Saglabā DB
         Vakance::create($data);
 
         return redirect()->route('vakances.index')
             ->with('success', 'Vakance pievienota!');
     }
 
-    /**
-     * Parāda vienu vakanci
-     */
     public function show(string $id)
     {
-        $vakance = Vakance::findOrFail($id); // ja nav → 404
+        $vakance = Vakance::findOrFail($id);
         return view('darbs.show', compact('vakance'));
     }
 
-    /**
-     * Parāda tikai admina izveidotās vakances
-     */
     public function mine()
     {
-        // Tikai admin drīkst redzēt
         if (auth()->user()->role !== 'admin') {
             abort(403);
         }
 
-        // Atlasa tikai šī lietotāja vakances
         $vakances = Vakance::where('user_id', auth()->id())->get();
 
         return view('darbs.mine', compact('vakances'));
     }
 
-    /**
-     * Parāda edit formu
-     */
     public function edit(Vakance $vakance)
     {
-        // Tikai īpašnieks drīkst rediģēt
         if (auth()->id() !== $vakance->user_id) {
             abort(403);
         }
 
-        return view('darbs.create', compact('vakance')); // izmanto to pašu formu
+        return view('darbs.create', compact('vakance'));
     }
 
-    /**
-     * Atjaunina vakanci
-     */
     public function update(Request $request, string $id)
     {
         $vakance = Vakance::findOrFail($id);
 
-        // Tikai īpašnieks drīkst update
         if (auth()->id() !== $vakance->user_id) {
             abort(403);
         }
 
-        // Validācija
         $validated = $request->validate([
             "nosaukums" => "required|max:255",
             "apraksts" => "required|max:255",
             "nozare" => "required|max:255",
             "alga" => "required|numeric|min:0",
         ]);
-        
-        // Atjaunina datus
+
         $vakance->update($validated);
 
         return redirect("/darbs")
             ->with('success', 'Vakance atjaunināta veiksmīgi!');
     }
 
-    /**
-     * Dzēš vakanci
-     */
     public function destroy($id)
     {
         $vakance = Vakance::findOrFail($id);
 
-        // Tikai īpašnieks drīkst dzēst
         if (auth()->id() !== $vakance->user_id) {
             abort(403);
         }

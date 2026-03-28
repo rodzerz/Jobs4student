@@ -52,9 +52,10 @@
                 <button type="submit" class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-md font-medium">
                     Sūtīt pieteikumu
                 </button>
-                <a href="{{ route('vakances.show', $vakance->id) }}" class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md font-medium">
-                    Atgriezties
-                </a>
+        <a href="{{ route('vakances.index') }}" 
+   class="bg-gray-500 hover:bg-gray-600 text-white px-6 py-2 rounded-md font-medium">
+    Atgriezties
+</a>
             </div>
         </form>
     </div>

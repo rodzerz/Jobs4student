@@ -21,7 +21,7 @@
         <div class="bg-white p-8 rounded-lg shadow-md text-center">
 
             <!-- Virsraksts -->
-            <h1 class="text-4xl font-bold mb-6 text-blue-600">Laipni lūdzam Jobs4Student!</h1>
+            <h1 class="text-4xl font-bold mb-6 text-black">Laipni lūdzam Jobs4Student!</h1>
 
             <!-- Ievads par platformu -->
             <div class="mb-8">
@@ -41,8 +41,8 @@
 
             <!-- CTA bloks -->
             <div class="bg-blue-50 p-6 rounded-lg mb-8">
-                <h2 class="text-2xl font-semibold mb-4 text-blue-800">Sāc savu karjeru jau šodien!</h2>
-                <p class="text-blue-700">Pievienojies tūkstošiem studentu, kuri jau ir atraduši savas ideālās darba iespējas.</p>
+                <h2 class="text-2xl font-semibold mb-4 text-black">Sāc savu karjeru jau šodien!</h2>
+                <p class="text-black-700">Pievienojies tūkstošiem studentu, kuri jau ir atraduši savas ideālās darba iespējas.</p>
             </div>
 
             <!-- Pieteikšanās un reģistrēšanās pogas -->
